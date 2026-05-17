@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <h2>Pedido de Matrícula / Inscrição</h2>
+
+  <% if (!fichaAprovada) { %>
+    <div class="alert alert-danger">
+      <span>⚠️ A sua ficha de aluno ainda não foi aprovada. Só pode solicitar matrícula após a aprovação da ficha.</span>
+    </div>
+  <% } else { %>
+    <% if (msg) { %><div class="alert alert-success"><span>✅ <%= msg %></span></div><% } %>
+    <% if (erro) { %><div class="alert alert-danger"><span>⚠️ <%= erro %></span></div><% } %>
+    
+    <form method="POST" action="/aluno/matricula">
+      <label for="curso_id">Curso *</label>
+      <select id="curso_id" name="curso_id" required>
+        <option value="">-- Selecione --</option>
+        <% for (const c of cursos) { %>
+          <option value="<%= c._id %>"><%= c.nome %></option>
+        <% } %>
+      </select>
+      <div style="margin-top: 1.5rem;">
+        <button type="submit" class="btn btn-primary">Submeter Pedido</button>
+      </div>
+    </form>
+  <% } %>
+</div>
+
+<% if (pedidos && pedidos.length > 0) { %>
+<div class="card">
+  <h2>Histórico de Pedidos de Inscrição</h2>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Curso</th>
+          <th>Estado</th>
+          <th>Data de Submissão</th>
+          <th>Observações</th>
+        </tr>
+      </thead>
+      <tbody>
+      <% for (const p of pedidos) { %>
+        <% 
+          let dateStr = '';
+          if (p.criado_em) {
+            const d = new Date(p.criado_em);
+            dateStr = d.toLocaleDateString('pt-PT') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+          }
+        %>
+        <tr>
+          <td class="bold"><%= p.curso ? p.curso.nome : 'Curso Indefinido' %></td>
+          <td>
+            <span class="badge badge-<%= p.estado %>"><%= p.estado %></span>
+          </td>
+          <td><%= dateStr %></td>
+          <td class="text-secondary"><%= p.observacoes || '—' %></td>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% } %>
+
+<%- include('../partials/footer') %>

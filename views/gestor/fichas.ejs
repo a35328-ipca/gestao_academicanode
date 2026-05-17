@@ -1,0 +1,106 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <h2>Fichas de Aluno — Pendentes de Validação</h2>
+  
+  <% if (msg) { %>
+    <div class="alert alert-success"><span>✅ <%= msg %></span></div>
+  <% } %>
+  
+  <% if (!submetidas || submetidas.length === 0) { %>
+    <p class="text-secondary">Não há fichas de aluno pendentes de validação no momento.</p>
+  <% } else { %>
+    <% for (const f of submetidas) { %>
+      <div style="border: 1px solid var(--border-card); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.25rem; background: rgba(255,255,255,0.02); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem;">
+        
+        <div style="flex: 2; min-width: 300px;">
+          <p style="font-size: 1.25rem; margin-bottom: 0.5rem;">
+            Estudante: <strong class="bold" style="color: var(--white);"><%= f.aluno ? f.aluno.nome : 'Utilizador Indefinido' %></strong>
+          </p>
+          <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+            Email: <strong><%= f.aluno ? f.aluno.email : '—' %></strong>
+          </p>
+          <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+            Curso: <strong><%= f.curso ? f.curso.nome : '—' %></strong>
+          </p>
+          <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+            Data de Nascimento: <strong><%= f.data_nascimento ? new Date(f.data_nascimento).toLocaleDateString('pt-PT') : '—' %></strong>
+          </p>
+          <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+            Telefone: <strong><%= f.telefone || '—' %></strong> | NIF: <strong><%= f.nif || '—' %></strong>
+          </p>
+          <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+            Morada: <strong><%= f.morada || '—' %></strong> | Cód. Postal: <strong><%= f.codigo_postal || '—' %></strong>
+          </p>
+          <p class="text-muted" style="font-size: 0.85rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+            Submetida em: <%= f.submetida_em ? new Date(f.submetida_em).toLocaleDateString('pt-PT') + ' ' + new Date(f.submetida_em).toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'}) : '—' %>
+          </p>
+          
+          <form method="POST" action="/gestor/fichas" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-top: 1rem;">
+            <input type="hidden" name="ficha_id" value="<%= f._id %>">
+            
+            <div style="flex: 1; min-width: 200px;">
+              <label style="margin: 0 0 0.3rem 0; font-size: 0.8rem;">Observações / Justificação</label>
+              <input type="text" name="observacoes" placeholder="Opcional">
+            </div>
+            
+            <div style="display: flex; gap: 0.75rem;">
+              <button type="submit" name="acao" value="aprovada" class="btn btn-success">Aprovar Ficha</button>
+              <button type="submit" name="acao" value="rejeitada" class="btn btn-danger">Rejeitar Ficha</button>
+            </div>
+          </form>
+        </div>
+
+        <% if (f.foto_path) { %>
+          <div style="flex: 1; min-width: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;">
+            <a href="/uploads/<%= f.foto_path %>" target="_blank" title="Clique para ampliar">
+              <img src="/uploads/<%= f.foto_path %>" alt="Fotografia do Aluno" style="width: 110px; height: 110px; border-radius: var(--radius-sm); object-fit: cover; border: 2px solid var(--border-card);">
+            </a>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Fotografia do Aluno</span>
+          </div>
+        <% } %>
+        
+      </div>
+    <% } %>
+  <% } %>
+</div>
+
+<div class="card">
+  <h2>Histórico de Validações Realizadas</h2>
+  <% if (!historico || historico.length === 0) { %>
+    <p class="text-secondary">Sem registos no histórico de validações de fichas.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Aluno</th>
+            <th>Curso</th>
+            <th>Estado</th>
+            <th>Validado por</th>
+            <th>Data de Validação</th>
+            <th>Observações</th>
+          </tr>
+        </thead>
+        <tbody>
+        <% for (const h of historico) { %>
+          <tr>
+            <td class="bold"><%= h.aluno ? h.aluno.nome : '—' %></td>
+            <td><%= h.curso ? h.curso.nome : '—' %></td>
+            <td>
+              <span class="badge badge-<%= h.estado %>"><%= h.estado %></span>
+            </td>
+            <td><%= h.validado_por ? h.validado_por.nome : '—' %></td>
+            <td>
+              <%= h.validada_em ? new Date(h.validada_em).toLocaleDateString('pt-PT') + ' ' + new Date(h.validada_em).toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'}) : '—' %>
+            </td>
+            <td class="text-secondary"><%= h.observacoes || '—' %></td>
+          </tr>
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

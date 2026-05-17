@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — IPCA</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-page">
+<div class="login-box">
+  <h1>🎓 IPCA — Gestão Académica</h1>
+  
+  <% if (erro) { %>
+    <div class="alert alert-danger">
+      <span>⚠️ <%= erro %></span>
+    </div>
+  <% } %>
+  
+  <% if (timeout) { %>
+    <div class="alert alert-warning">
+      <span>⏳ Sessão expirada. Por favor inicie sessão novamente.</span>
+    </div>
+  <% } %>
+  
+  <form method="POST" action="/auth/login">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required autofocus placeholder="exemplo@ipca.pt">
+    
+    <label for="password">Palavra-passe</label>
+    <input type="password" id="password" name="password" required placeholder="••••••••">
+    
+    <button type="submit">Entrar</button>
+  </form>
+  <p style="text-align: center; margin-top: 1.5rem; font-size: 0.88rem;">
+    Ainda não tem conta? <a href="/auth/register" style="color: var(--primary); text-decoration: none; font-weight: 600;">Registe-se aqui</a>
+  </p>
+  <p class="sub">Instituto Politécnico do Cávado e do Ave</p>
+</div>
+</body>
+</html>
+

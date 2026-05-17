@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+<div class="card">
+  <h2>Bem-vindo, <%= nome %>!</h2>
+  <p style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--text-secondary);">
+    Perfil: <strong class="badge badge-<%= perfil %>" style="font-size: 0.9rem; padding: 6px 14px;"><%= perfil.charAt(0).toUpperCase() + perfil.slice(1) %></strong>
+  </p>
+  <p>Utilize o menu de navegação no topo da página para aceder às funcionalidades exclusivas do seu perfil.</p>
+</div>
+
+<!-- Dynamic premium metrics grid based on user profile -->
+<div class="metrics-grid">
+  <% if (perfil === 'gestor') { %>
+    <div class="metric-card">
+      <div class="value">⭐</div>
+      <div class="label">Configurações</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">📚</div>
+      <div class="label">Cursos & UCs</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">📝</div>
+      <div class="label">Validar Fichas</div>
+    </div>
+  <% } else if (perfil === 'funcionario') { %>
+    <div class="metric-card">
+      <div class="value">📥</div>
+      <div class="label">Pedidos Inscrição</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">📊</div>
+      <div class="label">Pautas & Notas</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">⚙️</div>
+      <div class="label">Administração</div>
+    </div>
+  <% } else if (perfil === 'aluno') { %>
+    <div class="metric-card">
+      <div class="value">👤</div>
+      <div class="label">Minha Ficha</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">🖊️</div>
+      <div class="label">Matrícula</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">📈</div>
+      <div class="label">Ver Notas</div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

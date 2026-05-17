@@ -1,0 +1,81 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <h2>Pedidos de Matrícula Pendentes</h2>
+  
+  <% if (msg) { %>
+    <div class="alert alert-success"><span>✅ <%= msg %></span></div>
+  <% } %>
+  
+  <% if (!pendentes || pendentes.length === 0) { %>
+    <p class="text-secondary">Não há pedidos pendentes de validação no momento.</p>
+  <% } else { %>
+    <% for (const p of pendentes) { %>
+      <div style="border: 1px solid var(--border-card); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.25rem; background: rgba(255,255,255,0.02);">
+        <p style="font-size: 1.1rem; margin-bottom: 0.25rem;">
+          Estudante: <strong class="bold" style="color: var(--white);"><%= p.aluno ? p.aluno.nome : 'Utilizador Indefinido' %></strong>
+        </p>
+        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+          Curso solicitado: <strong><%= p.curso ? p.curso.nome : 'Curso Indefinido' %></strong>
+        </p>
+        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">
+          Submetido em: <%= p.criado_em ? new Date(p.criado_em).toLocaleDateString('pt-PT') + ' ' + new Date(p.criado_em).toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'}) : '—' %>
+        </p>
+        
+        <form method="POST" action="/funcionario/pedidos" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+          <input type="hidden" name="pedido_id" value="<%= p._id %>">
+          
+          <div style="flex: 1; min-width: 250px;">
+            <label style="margin: 0 0 0.3rem 0; font-size: 0.8rem;">Observações / Justificação</label>
+            <input type="text" name="observacoes" placeholder="Opcional">
+          </div>
+          
+          <div style="display: flex; gap: 0.75rem;">
+            <button type="submit" name="acao" value="aprovado" class="btn btn-success">Aprovar</button>
+            <button type="submit" name="acao" value="rejeitado" class="btn btn-danger">Rejeitar</button>
+          </div>
+        </form>
+      </div>
+    <% } %>
+  <% } %>
+</div>
+
+<div class="card">
+  <h2>Histórico de Inscrições Decididas</h2>
+  <% if (!historico || historico.length === 0) { %>
+    <p class="text-secondary">Ainda sem registos no histórico de decisões.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Aluno</th>
+            <th>Curso</th>
+            <th>Estado</th>
+            <th>Decidido por</th>
+            <th>Data de Decisão</th>
+            <th>Observações</th>
+          </tr>
+        </thead>
+        <tbody>
+        <% for (const h of historico) { %>
+          <tr>
+            <td class="bold"><%= h.aluno ? h.aluno.nome : '—' %></td>
+            <td><%= h.curso ? h.curso.nome : '—' %></td>
+            <td>
+              <span class="badge badge-<%= h.estado %>"><%= h.estado %></span>
+            </td>
+            <td><%= h.decidido_por ? h.decidido_por.nome : '—' %></td>
+            <td>
+              <%= h.decidido_em ? new Date(h.decidido_em).toLocaleDateString('pt-PT') + ' ' + new Date(h.decidido_em).toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'}) : '—' %>
+            </td>
+            <td class="text-secondary"><%= h.observacoes || '—' %></td>
+          </tr>
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,137 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <h2>Criar Novo Curso</h2>
+  
+  <% if (msg) { %>
+    <div class="alert alert-success"><span>✅ <%= msg %></span></div>
+  <% } %>
+  
+  <% if (erro) { %>
+    <div class="alert alert-danger"><span>⚠️ <%= erro %></span></div>
+  <% } %>
+  
+  <form method="POST" action="/gestor/cursos">
+    <input type="hidden" name="action" value="criar">
+    
+    <label for="nome">Nome do Curso *</label>
+    <input type="text" id="nome" name="nome" required maxlength="200" placeholder="ex: Engenharia Mecânica">
+    
+    <label for="descricao">Descrição</label>
+    <textarea id="descricao" name="descricao" placeholder="Breve descrição dos objetivos do curso..."></textarea>
+    
+    <div style="margin-top: 1.5rem;">
+      <button type="submit" class="btn btn-primary">Criar Curso</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Lista de Cursos</h2>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Estado</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+      <% for (const c of cursos) { %>
+        <tr>
+          <td class="bold"><%= c.nome %></td>
+          <td>
+            <span class="badge <%= c.ativo ? 'badge-ativo' : 'badge-inativo' %>"><%= c.ativo ? 'Ativo' : 'Inativo' %></span>
+          </td>
+          <td style="display: flex; gap: 0.5rem;">
+            <a href="?curso_id=<%= c._id %>" class="btn btn-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">Plano de Estudos</a>
+            
+            <form method="POST" action="/gestor/cursos" style="display: inline;">
+              <input type="hidden" name="action" value="<%= c.ativo ? 'desativar' : 'ativar' %>">
+              <input type="hidden" name="id" value="<%= c._id %>">
+              <button type="submit" class="btn <%= c.ativo ? 'btn-danger' : 'btn-success' %>" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">
+                <%= c.ativo ? 'Desativar' : 'Ativar' %>
+              </button>
+            </form>
+          </td>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% if (cursoSel) { %>
+<div class="card">
+  <h2>Plano de Estudos — <%= cursoSel.nome %></h2>
+  
+  <form method="POST" action="/gestor/cursos" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 2rem;">
+    <input type="hidden" name="action" value="assoc_uc">
+    <input type="hidden" name="curso_id" value="<%= cursoSel._id %>">
+    
+    <div style="flex: 2; min-width: 200px;">
+      <label style="margin: 0 0 0.3rem 0; font-size: 0.8rem;">Unidade Curricular</label>
+      <select name="uc_id" required>
+        <option value="">-- Selecione --</option>
+        <% for (const u of ucs) { %>
+          <option value="<%= u._id %>">[<%= u.codigo %>] <%= u.nome %></option>
+        <% } %>
+      </select>
+    </div>
+    
+    <div style="flex: 1; min-width: 80px;">
+      <label style="margin: 0 0 0.3rem 0; font-size: 0.8rem;">Ano</label>
+      <input type="number" name="ano" min="1" max="5" value="1" style="text-align: center;">
+    </div>
+    
+    <div style="flex: 1; min-width: 100px;">
+      <label style="margin: 0 0 0.3rem 0; font-size: 0.8rem;">Semestre</label>
+      <select name="semestre">
+        <option value="1">1º Semestre</option>
+        <option value="2">2º Semestre</option>
+      </select>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Associar UC</button>
+  </form>
+
+  <% if (!plano || plano.length === 0) { %>
+    <p class="text-secondary">Nenhuma UC associada a este curso no plano de estudos.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>UC</th>
+            <th>Ano</th>
+            <th>Semestre</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+        <% for (const pe of plano) { %>
+          <tr>
+            <td><%= pe.uc ? pe.uc.codigo : '—' %></td>
+            <td class="bold"><%= pe.uc ? pe.uc.nome : '—' %></td>
+            <td><%= pe.ano %>º Ano</td>
+            <td><%= pe.semestre %>º Semestre</td>
+            <td>
+              <form method="POST" action="/gestor/cursos" style="display: inline;">
+                <input type="hidden" name="action" value="remover_uc">
+                <input type="hidden" name="pe_id" value="<%= pe._id %>">
+                <input type="hidden" name="curso_id" value="<%= cursoSel._id %>">
+                <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;" onclick="return confirm('Remover esta UC do plano de estudos?')">Remover</button>
+              </form>
+            </td>
+          </tr>
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<% } %>
+
+<%- include('../partials/footer') %>

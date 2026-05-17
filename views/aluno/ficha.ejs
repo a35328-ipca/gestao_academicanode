@@ -1,0 +1,79 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <h2>Ficha de Aluno</h2>
+
+  <% if (msg) { %>
+    <div class="alert alert-success"><span>✅ <%= msg %></span></div>
+  <% } %>
+  
+  <% if (erro) { %>
+    <div class="alert alert-danger"><span>⚠️ <%= erro %></span></div>
+  <% } %>
+
+  <% if (ficha && ficha.estado !== 'rascunho') { %>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+      <p style="font-size: 1.1rem;">Estado atual: 
+        <span class="badge badge-<%= ficha.estado %>" style="padding: 6px 14px; font-size: 0.85rem;"><%= ficha.estado %></span>
+      </p>
+      <% if (ficha.foto_path) { %>
+        <img src="/uploads/<%= ficha.foto_path %>" alt="Foto de Perfil" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);">
+      <% } %>
+    </div>
+    
+    <% if (ficha.observacoes) { %>
+      <div class="alert alert-warning" style="margin-top: 1rem;">
+        <strong>Observações do gestor:</strong> <%= ficha.observacoes %>
+      </div>
+    <% } %>
+  <% } else { %>
+    <form method="POST" action="/aluno/ficha" enctype="multipart/form-data">
+      <label for="curso_id">Curso pretendido *</label>
+      <select id="curso_id" name="curso_id" required>
+        <option value="">-- Selecione --</option>
+        <% for (const c of cursos) { %>
+          <option value="<%= c._id %>" <%= (ficha && ficha.curso && (ficha.curso._id.toString() === c._id.toString() || ficha.curso.toString() === c._id.toString())) ? 'selected' : '' %>>
+            <%= c.nome %>
+          </option>
+        <% } %>
+      </select>
+
+      <label for="data_nascimento">Data de nascimento *</label>
+      <% 
+        let birthStr = '';
+        if (ficha && ficha.data_nascimento) {
+          birthStr = new Date(ficha.data_nascimento).toISOString().split('T')[0];
+        }
+      %>
+      <input type="date" id="data_nascimento" name="data_nascimento" value="<%= birthStr %>" required>
+
+      <label for="telefone">Telefone</label>
+      <input type="text" id="telefone" name="telefone" maxlength="20" value="<%= (ficha && ficha.telefone) ? ficha.telefone : '' %>">
+
+      <label for="morada">Morada</label>
+      <input type="text" id="morada" name="morada" maxlength="255" value="<%= (ficha && ficha.morada) ? ficha.morada : '' %>">
+
+      <label for="codigo_postal">Código Postal</label>
+      <input type="text" id="codigo_postal" name="codigo_postal" maxlength="10" placeholder="1234-567" value="<%= (ficha && ficha.codigo_postal) ? ficha.codigo_postal : '' %>">
+
+      <label for="nif">NIF</label>
+      <input type="text" id="nif" name="nif" maxlength="9" placeholder="9 dígitos" value="<%= (ficha && ficha.nif) ? ficha.nif : '' %>">
+
+      <label for="foto">Fotografia (JPG/PNG, máx. 2MB)</label>
+      <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png">
+      
+      <% if (ficha && ficha.foto_path) { %>
+        <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-secondary);">
+          Foto actual: <strong><%= ficha.foto_path %></strong>
+        </p>
+      <% } %>
+
+      <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+        <button type="submit" name="action" value="guardar" class="btn btn-secondary">Guardar Rascunho</button>
+        <button type="submit" name="action" value="submeter" class="btn btn-primary">Submeter Ficha</button>
+      </div>
+    </form>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

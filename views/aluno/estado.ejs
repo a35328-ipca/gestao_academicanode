@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <h2>Estado da Ficha de Aluno</h2>
+  <% if (!ficha) { %>
+    <p>Ainda não preencheu a sua ficha de aluno. 
+      <a href="/aluno/ficha" class="btn btn-primary" style="margin-left: 1rem;">Preencher Ficha</a>
+    </p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table>
+        <tbody>
+          <tr>
+            <th style="width: 250px;">Curso</th>
+            <td class="bold"><%= ficha.curso ? ficha.curso.nome : '—' %></td>
+          </tr>
+          <tr>
+            <th>Estado</th>
+            <td><span class="badge badge-<%= ficha.estado %>"><%= ficha.estado %></span></td>
+          </tr>
+          <tr>
+            <th>Submetida em</th>
+            <td>
+              <%= ficha.submetida_em ? new Date(ficha.submetida_em).toLocaleDateString('pt-PT') + ' ' + new Date(ficha.submetida_em).toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'}) : '—' %>
+            </td>
+          </tr>
+          <tr>
+            <th>Validada em</th>
+            <td>
+              <%= ficha.validada_em ? new Date(ficha.validada_em).toLocaleDateString('pt-PT') + ' ' + new Date(ficha.validada_em).toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'}) : '—' %>
+            </td>
+          </tr>
+          <tr>
+            <th>Observações / Justificação</th>
+            <td class="text-secondary"><%= ficha.observacoes || '—' %></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<div class="card">
+  <h2>Estado das Matrículas</h2>
+  <% if (!pedidos || pedidos.length === 0) { %>
+    <p class="text-secondary">Sem pedidos de matrícula encontrados.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Curso</th>
+            <th>Estado</th>
+            <th>Data de Submissão</th>
+            <th>Observações</th>
+          </tr>
+        </thead>
+        <tbody>
+        <% for (const p of pedidos) { %>
+          <tr>
+            <td class="bold"><%= p.curso ? p.curso.nome : '—' %></td>
+            <td><span class="badge badge-<%= p.estado %>"><%= p.estado %></span></td>
+            <td>
+              <%= p.criado_em ? new Date(p.criado_em).toLocaleDateString('pt-PT') + ' ' + new Date(p.criado_em).toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'}) : '—' %>
+            </td>
+            <td class="text-secondary"><%= p.observacoes || '—' %></td>
+          </tr>
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

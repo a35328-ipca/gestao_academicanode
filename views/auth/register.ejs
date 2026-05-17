@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registar Conta — IPCA</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-page">
+<div class="login-box" style="width: 460px;">
+  <h1>🎓 Registar Novo Utilizador</h1>
+  
+  <% if (erro) { %>
+    <div class="alert alert-danger">
+      <span>⚠️ <%= erro %></span>
+    </div>
+  <% } %>
+  
+  <% if (msg) { %>
+    <div class="alert alert-success">
+      <span>✅ <%= msg %></span>
+    </div>
+  <% } %>
+  
+  <form method="POST" action="/auth/register">
+    <label for="nome">Nome Completo *</label>
+    <input type="text" id="nome" name="nome" required placeholder="ex: João Silva">
+    
+    <label for="email">Email Académico *</label>
+    <input type="email" id="email" name="email" required placeholder="exemplo@ipca.pt">
+    
+    <label for="password">Palavra-passe *</label>
+    <input type="password" id="password" name="password" required placeholder="Mínimo 6 caracteres">
+    
+    <label for="perfil">Perfil de Utilizador *</label>
+    <select id="perfil" name="perfil" required style="background-color: rgba(17, 24, 39, 0.85); color: #fff;">
+      <option value="aluno">Aluno (Estudante)</option>
+      <option value="funcionario">Funcionário (Secretaria Académica)</option>
+      <option value="gestor">Gestor (Administração de Cursos)</option>
+    </select>
+    
+    <button type="submit" style="margin-top: 2rem;">Criar Conta</button>
+  </form>
+  
+  <p style="text-align: center; margin-top: 1.5rem; font-size: 0.88rem;">
+    Já tem conta? <a href="/auth/login" style="color: var(--primary); text-decoration: none; font-weight: 600;">Inicie sessão aqui</a>
+  </p>
+  <p class="sub">Instituto Politécnico do Cávado e do Ave</p>
+</div>
+</body>
+</html>

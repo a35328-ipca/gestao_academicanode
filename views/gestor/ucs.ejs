@@ -1,0 +1,70 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <h2>Criar Nova Unidade Curricular</h2>
+  
+  <% if (msg) { %>
+    <div class="alert alert-success"><span>✅ <%= msg %></span></div>
+  <% } %>
+  
+  <% if (erro) { %>
+    <div class="alert alert-danger"><span>⚠️ <%= erro %></span></div>
+  <% } %>
+  
+  <form method="POST" action="/gestor/ucs">
+    <input type="hidden" name="action" value="criar">
+    
+    <label for="nome">Nome da UC *</label>
+    <input type="text" id="nome" name="nome" required maxlength="200" placeholder="ex: Programação Web II">
+    
+    <label for="codigo">Código * (ex: PW2)</label>
+    <input type="text" id="codigo" name="codigo" required maxlength="20" placeholder="PW2" style="width: 150px; text-transform: uppercase;">
+    
+    <label for="creditos">Créditos ECTS</label>
+    <input type="number" id="creditos" name="creditos" min="1" max="30" value="6" style="width: 100px;">
+    
+    <div style="margin-top: 1.5rem;">
+      <button type="submit" class="btn btn-primary">Criar UC</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Lista de Unidades Curriculares</h2>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nome</th>
+          <th>ECTS</th>
+          <th>Estado</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+      <% for (const u of ucs) { %>
+        <tr>
+          <td class="bold" style="color: var(--primary);"><%= u.codigo %></td>
+          <td class="bold"><%= u.nome %></td>
+          <td><%= u.creditos %> ECTS</td>
+          <td>
+            <span class="badge <%= u.ativo ? 'badge-ativo' : 'badge-inativo' %>"><%= u.ativo ? 'Ativa' : 'Inativa' %></span>
+          </td>
+          <td>
+            <form method="POST" action="/gestor/ucs" style="display: inline;">
+              <input type="hidden" name="action" value="<%= u.ativo ? 'desativar' : 'ativar' %>">
+              <input type="hidden" name="id" value="<%= u._id %>">
+              <button type="submit" class="btn <%= u.ativo ? 'btn-danger' : 'btn-success' %>" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">
+                <%= u.ativo ? 'Desativar' : 'Ativar' %>
+              </button>
+            </form>
+          </td>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

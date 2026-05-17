@@ -1,0 +1,120 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <h2>Criar Nova Pauta</h2>
+  
+  <% if (msg) { %>
+    <div class="alert alert-success"><span>✅ <%= msg %></span></div>
+  <% } %>
+  
+  <% if (erro) { %>
+    <div class="alert alert-danger"><span>⚠️ <%= erro %></span></div>
+  <% } %>
+  
+  <form method="POST" action="/funcionario/pautas">
+    <input type="hidden" name="action" value="criar_pauta">
+    
+    <label for="uc_id">Unidade Curricular *</label>
+    <select id="uc_id" name="uc_id" required>
+      <option value="">-- Selecione --</option>
+      <% for (const u of ucs) { %>
+        <option value="<%= u._id %>">[<%= u.codigo %>] <%= u.nome %></option>
+      <% } %>
+    </select>
+    
+    <label for="ano_letivo">Ano Letivo * (ex: 2024/2025)</label>
+    <input type="text" id="ano_letivo" name="ano_letivo" placeholder="2024/2025" pattern="\d{4}\/\d{4}" required>
+    
+    <label for="epoca">Época *</label>
+    <select id="epoca" name="epoca" required>
+      <option value="normal">Normal</option>
+      <option value="recurso">Recurso</option>
+      <option value="especial">Especial</option>
+    </select>
+    
+    <div style="margin-top: 1.5rem;">
+      <button type="submit" class="btn btn-primary">Criar Pauta</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Pautas Existentes</h2>
+  <% if (!pautas || pautas.length === 0) { %>
+    <p class="text-secondary">Sem pautas criadas no momento.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>UC</th>
+            <th>Ano Letivo</th>
+            <th>Época</th>
+            <th>Criada por</th>
+            <th>Data de Criação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+        <% for (const p of pautas) { %>
+          <tr>
+            <td class="bold"><%= p.uc ? p.uc.nome : '—' %></td>
+            <td><%= p.ano_letivo %></td>
+            <td class="bold" style="color: var(--primary);"><%= p.epoca.charAt(0).toUpperCase() + p.epoca.slice(1) %></td>
+            <td><%= p.criado_por ? p.criado_por.nome : '—' %></td>
+            <td><%= p.criada_em ? new Date(p.criada_em).toLocaleDateString('pt-PT') : '—' %></td>
+            <td>
+              <a href="?pauta_id=<%= p._id %>" class="btn btn-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">Ver / Lançar Notas</a>
+            </td>
+          </tr>
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<% if (pautaSel) { %>
+<div class="card">
+  <h2>Pauta: <%= pautaSel.uc ? pautaSel.uc.nome : '—' %> — <%= pautaSel.ano_letivo %> (<%= pautaSel.epoca.charAt(0).toUpperCase() + pautaSel.epoca.slice(1) %>)</h2>
+  
+  <% if (!notas || notas.length === 0) { %>
+    <p class="text-secondary">Sem alunos elegíveis nesta pauta.</p>
+  <% } else { %>
+    <form method="POST" action="/funcionario/pautas" id="form-notas">
+      <input type="hidden" name="action" value="lancar_nota">
+      <input type="hidden" name="nota_id" value="">
+      
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Aluno</th>
+              <th style="width: 150px;">Nota Final (0-20)</th>
+              <th>Última Atualização</th>
+            </tr>
+          </thead>
+          <tbody>
+          <% for (const n of notas) { %>
+            <tr>
+              <td class="bold"><%= n.aluno ? n.aluno.nome : '—' %></td>
+              <td>
+                <input type="number" name="nota_final" min="0" max="20" step="0.1"
+                       value="<%= n.nota_final !== null ? n.nota_final : '' %>" 
+                       style="width: 90px; text-align: center;"
+                       onchange="document.getElementById('form-notas').querySelector('[name=nota_id]').value='<%= n._id %>'; document.getElementById('form-notas').submit();">
+              </td>
+              <td class="text-secondary" style="font-size: 0.8rem;">
+                <%= n.registada_em ? new Date(n.registada_em).toLocaleDateString('pt-PT') + ' ' + new Date(n.registada_em).toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'}) : '—' %>
+              </td>
+            </tr>
+          <% } %>
+          </tbody>
+        </table>
+      </div>
+    </form>
+  <% } %>
+</div>
+<% } %>
+
+<%- include('../partials/footer') %>

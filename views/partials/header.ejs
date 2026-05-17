@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Académico — IPCA</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav>
+  <span class="brand">🎓 IPCA — Gestão Académica</span>
+  <div class="nav-links">
+    <a href="/">Início</a>
+    <% if (perfil === 'aluno') { %>
+      <a href="/aluno/ficha">Ficha</a>
+      <a href="/aluno/matricula">Matrícula</a>
+      <a href="/aluno/estado">Estado</a>
+    <% } else if (perfil === 'funcionario') { %>
+      <a href="/funcionario/pedidos">Pedidos</a>
+      <a href="/funcionario/pautas">Pautas</a>
+    <% } else if (perfil === 'gestor') { %>
+      <a href="/gestor/cursos">Cursos</a>
+      <a href="/gestor/ucs">UCs</a>
+      <a href="/gestor/fichas">Fichas</a>
+    <% } %>
+    <a href="/auth/logout" class="logout-btn">Sair (<%= nome %>)</a>
+  </div>
+</nav>
+<div class="container">
